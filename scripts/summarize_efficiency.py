@@ -34,7 +34,14 @@ for path in a.metrics:
     assert keys == {(s, g, t) for s in species for g in groups for t in tools}
     assert all(r['passed'] == 'True' and r['exit_code'] == '0' for r in rows)
     current_jobs = {r['job_id'] for r in rows}
-    assert len(current_jobs) == 17 and not job_ids.intersection(current_jobs)
+    assert '' not in current_jobs and not job_ids.intersection(current_jobs)
+    owners = defaultdict(set)
+    for row in rows:
+        owners[row['job_id']].add(row['species'])
+    assert all(len(species) == 1 for species in owners.values())
+    # Tools may run together or in separate species jobs.
+    for tool in tools:
+        assert len({r['job_id'] for r in rows if r['tool'] == tool}) == 17
     job_ids.update(current_jobs)
     for r in rows:
         assert isfinite(float(r['elapsed_seconds'])) and float(r['elapsed_seconds']) > 0

@@ -18,6 +18,8 @@ p.add_argument('--metadata', type=Path, required=True)
 p.add_argument('--output', type=Path, required=True)
 p.add_argument('--cases', type=Path, required=True)
 p.add_argument('--platform', choices=['slurm', 'ais'], default='slurm')
+p.add_argument('--tools', nargs='+', choices=['helixer', 'carbon', 'annevo', 'tiberius'],
+               default=['helixer', 'carbon', 'annevo', 'tiberius'])
 p.add_argument('--config', type=Path, help='JSON paths to installed tool environments and models')
 mode = p.add_mutually_exclusive_group(required=True)
 mode.add_argument('--species-index', type=int)
@@ -25,7 +27,9 @@ mode.add_argument('--preflight', action='store_true')
 a = p.parse_args()
 rows = list(csv.DictReader(a.cases.open(), delimiter='\t'))
 species_names = sorted({r['species'] for r in rows})
-tools = ['helixer', 'carbon', 'annevo', 'tiberius']
+tools = a.tools
+if len(tools) != len(set(tools)):
+    p.error('Duplicate tools')
 if a.preflight:
     selected = [r for r in rows if (r['species'], r['group']) in {
         ('Saccharomyces_cerevisiae', '1-2kb'), ('Rhizophagus_irregularis', 'genome')}]
@@ -86,6 +90,8 @@ if a.config:
               'annevo': annevo_dir/'saved_model/ANNEVO_Fungi.pt',
               'tiberius': tiberius_model/'weights.h5', 'helixer': helixer_model}
     os.environ['GNU_TIME'] = str(configured_path(config['gnu_time']))
+environments = {t: environments[t] for t in tools}
+models = {('carbon_a' if t == 'carbon' else t): models['carbon_a' if t == 'carbon' else t] for t in tools}
 for tool, path in models.items():
     sha = hashlib.sha256()
     with path.open('rb') as handle:
@@ -101,7 +107,7 @@ for tool, env in environments.items():
         [str(env/'bin/python'), '-c', query, *expected[tool]['packages']], text=True))
     if observed[tool]['packages'] != expected[tool]['packages']:
         raise ValueError(f'{tool}: packages differ from the frozen accuracy environment')
-observed['model_sha256'] = {key: value['sha256'] for key, value in expected['models'].items()}
+observed['model_sha256'] = {key: expected['models'][key]['sha256'] for key in models}
 observed['script_sha256'] = {name: hashlib.sha256((scripts/name).read_bytes()).hexdigest()
                              for name in ['run_efficiency.py', 'run_predictor.sh', 'check_efficiency_resources.py']}
 observed['gnu_time_sha256'] = hashlib.sha256(Path(os.environ.get(

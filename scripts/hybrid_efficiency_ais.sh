@@ -10,7 +10,7 @@ mkdir -p /ssd
 if [[ ! -e /ssd/wangxinyu && ! -L /ssd/wangxinyu ]]; then
   ln -s "$work/software" /ssd/wangxinyu
 fi
-[[ $(readlink -f /ssd/wangxinyu) == "$work/software" ]]
+[[ $(readlink -f /ssd/wangxinyu) == "$(readlink -f "$work/software")" ]]
 export GNU_TIME=/ssd/wangxinyu/gnu_time
 export BENCHMARK_IMAGE=192.168.108.1:5000/pytorch/pytorch2.3-admin:cuda_12.4
 exec /ssd/wangxinyu/carbon_a_benchmark_20261117/runtime/bin/python \

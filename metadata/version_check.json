@@ -3,8 +3,6 @@
   "timezone": "Asia/Shanghai",
   "installation": "111 benchmark runtime",
   "frozen_model_hashes_match": true,
-  "source_fingerprints_checked": 61,
-  "changed_source_fingerprints": [],
   "annevo": {
     "tested_version": "2.3.3",
     "tested_commit": "42c920f70f52f96c7c06c665a639ec47d9304fff",
@@ -14,11 +12,14 @@
     "verification": "live GitHub API from 111"
   },
   "tiberius": {
-    "tested_version": "2.0.7",
+    "tested_version": "2.0.9",
     "latest_release": "2.0.9",
     "latest_release_published": "2026-10-05T09:08:44Z",
     "source": "https://github.com/Gaius-Augustus/Tiberius/releases/tag/v2.0.9",
-    "verification": "live GitHub API and official release page"
+    "verification": "live GitHub API and official release page",
+    "tested_commit": "2562badaba40f1fbaf76cb3046d09e6cab24aef5",
+    "installed_verified_on": "2026-11-28",
+    "wheel_sha256": "75f777161713d64292ad1e87557abc13f51fd91cffc993e1f3558be8efde2d41"
   },
   "carbon_a": {
     "tested_revision": "ee6359990109eef6adccfd19aba8ca64b48ae514",
@@ -29,5 +30,6 @@
     "modeling_generanno_sha256": "d4ee34258c1a3bdad43ea3c3d687e4f210c758790859e0d671033b181809e0ef",
     "modeling_matches_official_provenance": true,
     "attention_backend": "sdpa"
-  }
+  },
+  "installed_source_fingerprints": 166
 }

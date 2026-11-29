@@ -57,6 +57,16 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(len(rows),20)
             self.assertTrue(all(r['passed']=='True' and r['cds_features']=='0' for r in rows))
             self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)
+            command[command.index('--output')+1] = str(root/'selected')
+            # Unselected models are not needed for a selected-tool run.
+            (root/'carbon/model.safetensors').unlink()
+            result=subprocess.run(command+['--tools','tiberius'],capture_output=True)
+            self.assertEqual(result.returncode,0,result.stderr.decode())
+            with (root/'selected/yeast/metrics.tsv').open() as h:
+                selected=list(csv.DictReader(h,delimiter='\t'))
+            self.assertEqual(len(selected),5)
+            self.assertEqual({r['tool'] for r in selected},{'tiberius'})
+
 
     def test_collector_checks_native_output(self):
         with tempfile.TemporaryDirectory() as tmp:

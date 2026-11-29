@@ -1,10 +1,10 @@
 {
-  "version": "v1.3",
-  "filename": "fungal_benchmark_data_v1.3.tar.gz",
-  "url": "https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/download/v1.3/fungal_benchmark_data_v1.3.tar.gz",
-  "bytes": 916667388,
-  "sha256": "8a1d06505b621169335672197f9179dc927c19116b9ed6a5b740e297603d39f2",
-  "files": 1179,
+  "version": "v1.4",
+  "filename": "fungal_benchmark_data_v1.4.tar.gz",
+  "url": "https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/download/v1.4/fungal_benchmark_data_v1.4.tar.gz",
+  "bytes": 916382117,
+  "sha256": "45b74424bd5d8ee4f3f9cceb654be45e2d98cc8a8bb07984546564ab247cefca",
+  "files": 1185,
   "species": 17,
   "cases": 340,
   "conditions": [
@@ -15,7 +15,7 @@
     "1-2kb"
   ],
   "reconstructed_files": 68,
-  "files_after_reconstruction": 1247,
+  "files_after_reconstruction": 1253,
   "packaging": "compact; omit only the 68 fragment FASTAs",
   "reconstruct_command": "python scripts/reconstruct_fragments.py --data data"
 }

@@ -1,23 +1,23 @@
 {
-  "archive_sha256": "8a1d06505b621169335672197f9179dc927c19116b9ed6a5b740e297603d39f2",
+  "archive_sha256": "45b74424bd5d8ee4f3f9cceb654be45e2d98cc8a8bb07984546564ab247cefca",
   "fasta_hashes_verified": 85,
   "sampled_records_verified": 3400,
-  "source": "Compact v1.3 archive; frozen fragment FASTAs reconstructed byte-identically and all 85 runtime input hashes reverified.",
+  "source": "Compact v1.4 archive; frozen fragment FASTAs reconstructed byte-identically and all 85 runtime input hashes verified.",
   "temporary_files_removed_on_exit": true,
   "rounds_reported": 3,
   "successful_cases": 1020,
-  "runner_validation": "Portable configuration and 20-case orchestration tested with mocked predictors; new GPU inference was not run for the path-only change.",
+  "runner_validation": "Selected-tool and four-tool case orchestration, input integrity and native-output collection tests passed. All reported GPU predictions were collected and verified.",
   "aggregation": "Within-input median across three rounds, then equal-species mean and sample SD (ddof=1).",
   "measured_hardware": "A100-SXM4-40GB; 4 CPU quota; 32 GiB host RAM; shared physical CPU cores",
   "raw_metrics_sha256": {
-    "round1_metrics.tsv": "effb8c51443dc73b562695aa26875cc30b908d0b32cd0637073fe174fb10efcd",
-    "round2_metrics.tsv": "594af10b4fc33ff476a7ceeee11bc78f7c79bd6d65a6ee91ad01fb920c84c148",
-    "round3_metrics.tsv": "b52a9952eb157a5e7be736be5c69427685758086ca2351b7607a38314191942d"
+    "round1_metrics.tsv": "526a19db45d6b0aae1edfa2ff50ec09937662eb1dc9eea9a9e17377b1550ea8a",
+    "round2_metrics.tsv": "4ee8c94eb65b34781d1829182fb90fba7c922c5ab2793e3253d625319ce4e938",
+    "round3_metrics.tsv": "f13366f4f58f0f096e64e4c419c8b7219437adfa0346cc10f8bfba4d0a6ae6ec"
   },
-  "efficiency_tests_passed": 5,
-  "independent_species_jobs": 51,
+  "efficiency_tests_passed": 7,
+  "independent_species_jobs": 102,
   "native_gffs_verified": 1020,
-  "hardware_receipts_passed": 51,
+  "hardware_receipts_passed": 102,
   "software_receipts_consistent": true,
   "independent_aggregation_check": "340 medians and 20 throughput mean/SD summaries independently verified.",
   "cpu_reproduction": {

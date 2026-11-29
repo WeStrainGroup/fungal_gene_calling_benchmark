@@ -23,16 +23,16 @@ The throughput figure uses Original → 10–100 kb → 5–10 kb → 2–5 kb �
 
 ## Reconstruct the exact inputs
 
-Use the [v1.3 data release](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.3), shared with the accuracy benchmark. The compact archive contains frozen assemblies, coordinate maps and genetic codes. Restore the omitted fragment FASTAs from these maps and verify their original checksums before preparing runtime inputs; no new random cutting or reference download is needed.
+Use the [v1.4 data release](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.4), shared with the accuracy benchmark. The compact archive contains frozen assemblies, coordinate maps and genetic codes. Restore the omitted fragment FASTAs from these maps and verify their original checksums before preparing runtime inputs; no new random cutting or reference download is needed.
 
 ```bash
 mkdir -p data_download
-curl -L --fail -o data_download/fungal_benchmark_data_v1.3.tar.gz \
-  https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/download/v1.3/fungal_benchmark_data_v1.3.tar.gz
+curl -L --fail -o data_download/fungal_benchmark_data_v1.4.tar.gz \
+  https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/download/v1.4/fungal_benchmark_data_v1.4.tar.gz
 curl -L --fail -o data_download/SHA256SUMS \
-  https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/download/v1.3/SHA256SUMS
+  https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/download/v1.4/SHA256SUMS
 (cd data_download && sha256sum -c SHA256SUMS)
-tar -xzf data_download/fungal_benchmark_data_v1.3.tar.gz
+tar -xzf data_download/fungal_benchmark_data_v1.4.tar.gz
 python scripts/reconstruct_fragments.py --data data
 (cd data && sha256sum -c SHA256SUMS)
 python scripts/prepare_efficiency.py --data data --output runtime_work
@@ -52,7 +52,7 @@ python scripts/prepare_efficiency.py --data data --output runtime_work
 
 ## Rerun timing on a GPU
 
-The measured allocation was one A100-SXM4-40GB, 4 CPU quota, 32 GiB host RAM, with an eight-hour limit per species task. AIS CPU cores, caches and memory bandwidth were shared. Each task runs five conditions × four tools serially. Allocate these resources through your scheduler; the runner verifies the actual device, BF16 support, memory limit and CPU allocation before timing.
+The measured allocation was one A100-SXM4-40GB, 4 CPU quota, 32 GiB host RAM, with an eight-hour limit per species task. AIS CPU cores, caches and memory bandwidth were shared. Each task runs five conditions serially for its selected tools. The reported measurements span 102 species/tool-set/round tasks: 51 for ANNEVO, Helixer and Carbon-A, and 51 for Tiberius. Allocate these resources through your scheduler; the runner verifies the actual device, BF16 support, memory limit and CPU allocation before timing.
 
 Install the frozen versions and obtain the authors' models following [Running the predictors](run_predictors.md). Package versions, source revisions and model SHA256 values are in `metadata/software.json`; the hardware block there describes the original accuracy runs, not this A100 runtime experiment. No models or proprietary platform image are bundled. The original AIS base image was `192.168.108.1:5000/pytorch/pytorch2.3-admin:cuda_12.4`; this private registry is not required for CPU summary reproduction or the configurable runner.
 
@@ -70,9 +70,11 @@ export BENCHMARK_RUN_ID=runtime_round1_species0
   --output runtime_work/results/round1 --species-index 0
 ```
 
-Use `--platform ais` for a cgroup CPU quota of four, or `--platform slurm` for four bound physical CPU cores. Export a unique `BENCHMARK_RUN_ID` per species/round outside Slurm; Slurm supplies `SLURM_JOB_ID`. Species indices are the alphabetical order of the 17 species in `cases.tsv`, from 0 to 16. Set a new output round for each repetition. Existing species output directories are refused. The original AIS wrapper, `efficiency_ais.sh WORK SPECIES_INDEX ROUND`, retains our frozen server layout; external installations should use `--config` above. The configurable path option does not change predictor commands or timing boundaries.
+Use `--platform ais` for a cgroup CPU quota of four, or `--platform slurm` for four bound physical CPU cores. Export a unique `BENCHMARK_RUN_ID` per species/round outside Slurm; Slurm supplies `SLURM_JOB_ID`. Species indices are the alphabetical order of the 17 species in `cases.tsv`, from 0 to 16. Set a new output round for each repetition. Existing species output directories are refused. The original AIS wrapper, `efficiency_ais.sh WORK SPECIES_INDEX ROUND [--tools TOOL ...]`, retains our frozen server layout; external installations should use `--config` above. The configurable path option does not change predictor commands or timing boundaries.
 
-The five conditions are shuffled with seed `20261124 + species_index`, and tool order rotates by species and condition. All three rounds use the same within-species schedule. Timing includes model loading, native preprocessing, prediction, postprocessing and output writing through `run_predictor.sh`; input/model checks, installation, transfer, resource checks and scratch cleanup are excluded. Host page caches are not flushed, and native compilation caches remain enabled.
+Use `--tools tiberius` (or another tool name) to run a selected predictor; the collector accepts the same selection. Each selected tool retains its scientific settings and timing boundaries.
+
+The five conditions are shuffled with seed `20261124 + species_index`, and tool order rotates by species and condition. All three rounds use the same within-species input order. Timing includes model loading, native preprocessing, prediction, postprocessing and output writing through `run_predictor.sh`; input/model checks, installation, transfer, resource checks and scratch cleanup are excluded. Host page caches are not flushed, and native compilation caches remain enabled.
 
 For each species, outputs include `metrics.tsv`, `order.tsv`, `hardware.json`, `software.json`, and native prediction/log/timing files under `<tool>/<condition>/`. GNU-time RSS is the maximum individual-process RSS, not aggregate process-tree peak memory or GPU memory. Host load and CPU throttling are diagnostics; throttling can reflect a task reaching its own quota and does not by itself establish interference. Exact elapsed times are not expected to reproduce across machines or host load.
 
@@ -90,10 +92,10 @@ python scripts/summarize_efficiency.py \
 Rscript scripts/plot_efficiency.R reproduced_runtime/summary.tsv reproduced_runtime/figures
 ```
 
-All three rounds passed collection, with 51 passing hardware receipts, consistent software/model checksums and 1,020 nonempty native GFFs. The retrieved first-round table matches the previously published table byte for byte.
+All three rounds require passing hardware receipts, matching software/model checksums for the selected tools and 1,020 nonempty native GFFs.
 
 Collection requires 20 successful cases for each of 17 species, passing hardware receipts and nonempty native GFFs; it saves GFF hashes alongside the combined table. The final summary requires 1,020 successful observations with independent task IDs. For each species/tool/condition, take the median of its three elapsed times, calculate Mb/min from that median, then report the mean and sample SD across 17 species (ddof=1). Each species has equal weight. Do not pool 51 runs as independent species, substitute missing runs with zero, or combine HPC preflight timings with AIS results. Peak process RSS uses the same median-then-mean convention. `species_medians.tsv` retains the 340 within-input values.
 
 ## CTC timing
 
-CTC code, tests and usage are maintained in the [standalone repository](https://github.com/WeStrainGroup/combined_tiberius_carbon_a). Clone that repository and pass its `ctc.py` path to `run_hybrid_efficiency.py --ctc-script /path/to/combined_tiberius_carbon_a/ctc.py`; the AIS launcher reads this path from `CTC_SCRIPT`. Timing records identify the CTC version and confidence threshold; existing version-isolated jobs are unchanged. Current CTC timing includes native protein export, confidence filtering, ID mapping and unified translation of selected complete CDS. Existing measurements from earlier CTC versions must not be relabelled as current-version timings.
+CTC code, tests and usage are maintained in the [standalone repository](https://github.com/WeStrainGroup/combined_tiberius_carbon_a). Clone that repository and pass its `ctc.py` path to `run_hybrid_efficiency.py --ctc-script /path/to/combined_tiberius_carbon_a/ctc.py`; the AIS launcher reads this path from `CTC_SCRIPT`. Timing records identify the CTC version and confidence threshold; Current CTC timing includes native protein export, confidence filtering, ID mapping and unified translation of selected complete CDS.

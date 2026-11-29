@@ -27,7 +27,7 @@
   "n_one": "mean defined, SD is NA",
   "shared_species": "Shared assemblies counted once",
   "tests_passed": 34,
-  "real_regression_cases": 30,
+  "real_regression_cases": 340,
   "validated_results": {
     "species": 17,
     "tools": [

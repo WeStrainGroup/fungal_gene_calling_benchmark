@@ -1,6 +1,6 @@
 # Fungal gene calling benchmark
 
-[Release v1.3](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.3)
+[Release v1.4](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.4)
 
 ## Introduction
 
@@ -16,14 +16,14 @@ Versions are frozen across all five input conditions.
 | --- | --- | --- |
 | Helixer | v0.3.8; HelixerPost 0.4.0; GeenuFF 0.4.0 | `fungi_v0.3_a_0100.h5` |
 | ANNEVO | v2.3.3, commit [`42c920f`](https://github.com/xjtu-omics/ANNEVO/commit/42c920f70f52f96c7c06c665a639ec47d9304fff) | `ANNEVO_Fungi.pt` |
-| Tiberius | 2.0.7 | Official fungi weights, downloaded 2026-09-27 |
+| Tiberius | 2.0.9 | Official fungi weights, verified 2026-11-28 |
 | Carbon-A | Carbon-A-1.2B, pipeline/evaluator revision [`ee63599`](https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/tree/ee6359990109eef6adccfd19aba8ca64b48ae514) | Published 1.2B checkpoint |
 
 ### Genomes and fragmentation
 
 The 17 fungal RefSeq assemblies, accession versions and source datasets are listed in the [species table](metadata/species.tsv). Assemblies shared between source datasets are counted once. Training overlap is documented in [Datasets](docs/datasets.md); these are not uniformly unseen species.
 
-Each genome is evaluated as its original assembly and as full-genome random partitions of 10–100 kb, 5–10 kb, 2–5 kb and 1–2 kb. Cut points are independent of gene positions. All tools receive identical DNA without RNA-seq or protein evidence. Original assemblies, annotations, genetic codes, seeds and fragment maps are included in the [data release](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.3).
+Each genome is evaluated as its original assembly and as full-genome random partitions of 10–100 kb, 5–10 kb, 2–5 kb and 1–2 kb. Cut points are independent of gene positions. All tools receive identical DNA without RNA-seq or protein evidence. Original assemblies, annotations, genetic codes, seeds and fragment maps are included in the [data release](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.4).
 
 Only records ≥1 kb enter scoring. Shorter original records remain in the release; *A. bisporus* has 771 such records totaling 560,320 bp. Within-genome sequence-length distributions after this cutoff are reported in [Assembly length statistics](docs/input_lengths.md), together with reproduction commands.
 
@@ -111,7 +111,7 @@ Bars show species-equal mean throughput (Mb/min) and sample SD across 17 species
 | Tool | Time per original assembly (min, mean ± SD) | Relative elapsed time |
 | --- | --- | --- |
 | ANNEVO | 1.2 ± 0.7 | 1.0× |
-| Tiberius | 3.5 ± 2.0 | 2.9× |
+| Tiberius | 3.6 ± 2.2 | 3.0× |
 | Helixer | 3.3 ± 2.1 | 2.8× |
 | Carbon-A | 11.0 ± 12.5 | 9.1× |
 
@@ -130,7 +130,7 @@ The published scores can be reproduced on CPU from released native predictions; 
 ### Get the repository
 
 ```bash
-git clone --branch v1.3 --depth 1 https://github.com/WeStrainGroup/fungal_gene_calling_benchmark.git
+git clone --branch v1.4 --depth 1 https://github.com/WeStrainGroup/fungal_gene_calling_benchmark.git
 cd fungal_gene_calling_benchmark
 Rscript -e 'install.packages("ggplot2", repos="https://cloud.r-project.org")'
 ```
@@ -159,7 +159,7 @@ Rscript scripts/plot_efficiency.R reproduced_runtime/summary.tsv reproduced_runt
 python -m unittest discover -s tests -p 'test_efficiency*.py' -v
 ```
 
-Python 3.10+ and R/ggplot2 are sufficient; no GPU or model download is needed to reproduce these summaries. [Runtime methods](docs/efficiency.md) also describe reconstructing the 85 exact inputs from the v1.3 data release, configuring locally installed predictors, rerunning timing, and collecting independent rounds. Exact elapsed times depend on hardware and host load.
+Python 3.10+ and R/ggplot2 are sufficient; no GPU or model download is needed to reproduce these summaries. [Runtime methods](docs/efficiency.md) also describe reconstructing the 85 exact inputs from the v1.4 data release, configuring locally installed predictors, rerunning timing, and collecting independent rounds. Exact elapsed times depend on hardware and host load.
 
 ### Recalculate scores
 
@@ -172,11 +172,11 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-Download `fungal_benchmark_data_v1.3.tar.gz` and `SHA256SUMS` from the [data release](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.3). The compact archive (917 MB) contains all 17 original assemblies, reference annotations, fragment maps, genetic codes and 340 native prediction GFFs. It omits 68 fragment FASTAs that can be restored exactly from the original assemblies and frozen coordinates. The reconstruction step verifies source files, fragment sequences and final FASTA SHA256 values; it does not resample cut points or rerun prediction. Verify the download, reconstruct the fragments and check all extracted files before scoring:
+Download `fungal_benchmark_data_v1.4.tar.gz` and `SHA256SUMS` from the [data release](https://github.com/WeStrainGroup/fungal_gene_calling_benchmark/releases/tag/v1.4). The compact archive (916 MB) contains all 17 original assemblies, reference annotations, fragment maps, genetic codes and 340 native prediction GFFs. It omits 68 fragment FASTAs that can be restored exactly from the original assemblies and frozen coordinates. The reconstruction step verifies source files, fragment sequences and final FASTA SHA256 values; it does not resample cut points or rerun prediction. Verify the download, reconstruct the fragments and check all extracted files before scoring:
 
 ```bash
 sha256sum -c SHA256SUMS
-tar -xzf fungal_benchmark_data_v1.3.tar.gz
+tar -xzf fungal_benchmark_data_v1.4.tar.gz
 python scripts/reconstruct_fragments.py --data data
 (cd data && sha256sum -c SHA256SUMS)
 python scripts/evaluate_stratified.py --data data \

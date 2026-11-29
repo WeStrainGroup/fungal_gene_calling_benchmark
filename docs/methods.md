@@ -83,7 +83,7 @@ Outputs are `results/original_assembly_pairs.tsv` (51 species-level pairs), `res
 | `source_sha256.json` | Exact inputs and native predictions read. |
 | `STATUS.json` | Evaluator version, completion and explicit missing cases. |
 
-Current figures use R/ggplot2, `theme_minimal()`, the accepted muted palette, species-equal means and sample-SD error bars. The final 17-species/four-tool grid contains 340 inference cases and 3,060 metric rows. All 3,060 metric rows and 540 summary rows are complete; independent validation checked 1,603,921 gene TPs and 544 unchanged source files. No partial run is labeled complete. Native source files are reused; derived outputs have one maintained location.
+Current figures use R/ggplot2, `theme_minimal()`, the accepted muted palette, species-equal means and sample-SD error bars. The final 17-species/four-tool grid contains 340 inference cases and 3,060 metric rows. All 3,060 metric rows and 540 summary rows are complete; independent validation checked 1,603,866 gene TPs and 544 unchanged source files. No partial run is labeled complete. Native source files are reused; derived outputs have one maintained location.
 
 ## Implementation
 
@@ -94,15 +94,16 @@ Current figures use R/ggplot2, `theme_minimal()`, the accepted muted palette, sp
 | `reconstruct_fragments.py` | Restore the 68 omitted fragment FASTAs from original assemblies and frozen coordinate maps; verify source, map, sequence and whole-file SHA256. | Exact-byte reconstruction checked against the original frozen FASTAs; existing mismatched files are rejected. |
 | `tests/test_reconstruct_fragments.py` | Check coordinates, order, exact formatting, corrupted inputs and safe handling of existing files. | Six regression tests passed. |
 | `prepare_benchmark.py` | Link reusable inputs and native predictions into one current view; write the 160-task list. | 17-species view ready; 180 existing cases reused without copying. |
-| `run_benchmark.py` | Run pilot or pending cases on selected cooperative GPU locks; score and validate on completion. | All 340 predictions complete; CPU scoring and independent validation passed on 2026-11-24. |
-| `run_hybrid_efficiency.py`, `hybrid_efficiency_ais.sh` | Measure CTC on a frozen original assembly. | Uses the [standalone CTC repository](https://github.com/WeStrainGroup/combined_tiberius_carbon_a) via `--ctc-script`; version and source checksum recorded; frozen deployed jobs unchanged. |
+| `run_benchmark.py` | Run selected tools, species and input conditions with verified inputs and cooperative GPU locks. | All 340 predictions complete; CPU scoring and independent validation passed on 2026-11-28. |
+| `tests/test_accuracy_runner.py`, `tests/test_efficiency_runner.py` | Check case selection, input integrity, completed-case reuse and native-output collection without GPUs. | Selected-tool and complete four-tool paths pass. |
+| `run_hybrid_efficiency.py`, `hybrid_efficiency_ais.sh` | Measure CTC on a frozen original assembly. | Uses the [standalone CTC repository](https://github.com/WeStrainGroup/combined_tiberius_carbon_a) via `--ctc-script`; measured CTC/tool versions and source checksums recorded. |
 | `run_predictor.sh` | One native predictor invocation, four tool choices. | Existing parameters preserved; Helixer CLI checked against v0.3.8. |
 | `prepare_efficiency.py` | Keep all original records >=1 kb; sample 50 frozen fragments per species/range in five equal-width length bins. | All 85 inputs prepared; 3,400 sampled fragments match frozen sequence hashes. |
 | `check_efficiency_resources.py` | Verify A100 40GB, BF16, 32 GiB memory, and either four physical cores (Slurm) or four-CPU quota (AIS). | Both platform modes record allocation evidence; AIS does not claim exclusive cores. |
-| `run_efficiency.py` | Check frozen inputs/software; run 20 serial cases per species and record runtime, CPU time and maximum individual-process RSS. Optional path configuration supports external installations. | All three rounds passed: 1,020 measurements; portable path configuration checked with a mocked 20-case run. |
-| `efficiency_ais.sh` | Run one species on AIS with the frozen software prefixes; 20 serial cases per task, separate round outputs. | All 51 species-round tasks completed; output and hardware checks passed. |
+| `run_efficiency.py` | Check frozen inputs/software; run selected tools across five conditions per species and record runtime, CPU time and maximum individual-process RSS. Optional path configuration supports external installations. | All three rounds passed: 1,020 measurements; portable path configuration checked with a mocked 20-case run. |
+| `efficiency_ais.sh` | Run one species on AIS with the frozen software prefixes; selected predictors run serially per species; separate round outputs. | All 102 species/tool-set/round tasks completed; output and hardware checks passed. |
 | `summarize_efficiency.py` | Validate three full rounds; calculate within-input replicate medians, then equal-species means and sample SDs for throughput/time; export original-assembly relative elapsed times. | Final three-round summary verified; 340 medians and 20 throughput mean/SD summaries independently checked. |
-| `collect_efficiency.py` | Collect one complete 17-species runtime round and verify native GFFs, hardware receipts and timing files. | All 1,020 GFFs and 51 hardware receipts verified; software/model receipts identical across tasks. |
+| `collect_efficiency.py` | Collect one complete 17-species runtime round and verify native GFFs, hardware receipts and timing files. | All 1,020 GFFs and 102 hardware receipts verified; software/model receipts match each selected tool. |
 | `plot_efficiency.R` | Plot throughput mean ± species SD by input condition, using the accepted palette and theme_minimal; assembly time is a table. | Final three-run-median throughput figure rendered and inspected. |
 | `common.py` | FASTA helpers and frozen interval evaluator. | Current dependency. |
 | `evaluate_stratified.py` | Reference strata, shared filtering, exact structural matching and metrics. | Four-tool support; inherited partial flag retained. |
@@ -112,6 +113,6 @@ Current figures use R/ggplot2, `theme_minimal()`, the accepted muted palette, sp
 | `plot_all_species.R` | Complete comparison, shared truncated comparison and subtype plots. | Four tool positions in the main plots; ANNEVO/Tiberius truncated scores shown as NA (not evaluated). |
 | `compare_original_assemblies.R` | Original-assembly length groups, paired F1 comparisons, exact raw P values and figure. | 51 pairs and 9 tests reproduced; exact P values independently enumerated; layout inspected. |
 | `validate_summary.R` | Independently recompute means, sample SD and denominators in R. | All 540 expanded summary rows independently verified in R. |
-| `tests/test_stratified.py`, `tests/test_species_summary.py` | Scientific boundary and summary regression tests. | 34 tests passed; 30 real cases retain all 210 metric rows exactly, with 130,930 gene TPs independently checked. |
+| `tests/test_stratified.py`, `tests/test_species_summary.py` | Scientific boundary and summary regression tests. | 34 tests passed; all 340 real cases independently checked, including 1,603,866 gene TPs. |
 
 Run status is recorded in the active compute root's `STATUS.json`; pilot status is `PILOT_STATUS.json`. The input, software and prediction manifests identify the exact sources. README and this registry must be updated whenever script status changes.

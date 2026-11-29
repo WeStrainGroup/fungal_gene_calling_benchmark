@@ -29,7 +29,7 @@
       "pandas": "3.0.6",
       "h5py": "3.16.0",
       "biopython": "1.88",
-      "tiberius": "2.0.7",
+      "tiberius": "2.0.9",
       "tensorflow": "2.20.0",
       "bricks2marble": "0.1.1"
     }
@@ -68,5 +68,6 @@
     "helixer_post": "0.4.0",
     "hdf5": "1.14.6",
     "provenance": "metadata/helixer.json"
-  }
+  },
+  "tiberius_commit": "2562badaba40f1fbaf76cb3046d09e6cab24aef5"
 }

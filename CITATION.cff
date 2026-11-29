@@ -4,8 +4,8 @@ title: "Fungal gene calling benchmark: full genomes and fragmented inputs"
 authors:
   - name: WeStrainGroup
 type: software
-version: "v1.3"
-date-released: 2026-11-28
+version: "v1.4"
+date-released: 2026-11-29
 url: "https://github.com/WeStrainGroup/fungal_gene_calling_benchmark"
 repository-code: "https://github.com/WeStrainGroup/fungal_gene_calling_benchmark"
 license: CC-BY-NC-SA-4.0

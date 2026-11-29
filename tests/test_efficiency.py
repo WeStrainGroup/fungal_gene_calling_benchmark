@@ -51,6 +51,20 @@ class EfficiencyTests(unittest.TestCase):
         for r in assembly:
             self.assertAlmostEqual(float(r['relative_time']), float(r['mean_minutes'])/fastest)
 
+    def test_separate_tool_jobs(self):
+        def separate(rows):
+            for row in rows:
+                if row['tool'] == 'tiberius':
+                    row['job_id'] += '_tiberius'
+        result = self.run_summary([self.save(i, edit=separate) for i in (1,2,3)])
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+
+    def test_job_cannot_span_species(self):
+        def mix(rows):
+            rows[0]['job_id'] = next(r['job_id'] for r in rows if r['species'] != rows[0]['species'])
+        result = self.run_summary([self.save(1), self.save(2), self.save(3, edit=mix)])
+        self.assertNotEqual(result.returncode, 0)
+
     def test_missing_and_reused_rounds_rejected(self):
         first, second = self.save(1), self.save(2)
         self.assertNotEqual(self.run_summary([first, second]).returncode, 0)
